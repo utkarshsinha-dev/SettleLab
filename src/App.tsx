@@ -2,7 +2,10 @@ import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ExperimentProvider } from '@/features/experiments/ExperimentContext'
 import { HomePage } from '@/pages/HomePage'
-import { LaboratoryPage } from '@/pages/LaboratoryPage'
+
+const LaboratoryPage = lazy(() =>
+  import('@/pages/LaboratoryPage').then((m) => ({ default: m.LaboratoryPage })),
+)
 
 const TheoryPage = lazy(() =>
   import('@/pages/TheoryPage').then((m) => ({ default: m.TheoryPage })),

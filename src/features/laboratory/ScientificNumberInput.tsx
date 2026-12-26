@@ -10,6 +10,7 @@ interface ScientificNumberInputProps {
   step?: number
   min?: number
   max?: number
+  disabled?: boolean
   description: string
   issue?: FieldValidationIssue
   onChange: (value: number) => void
@@ -23,6 +24,7 @@ export function ScientificNumberInput({
   step = 0.1,
   min,
   max,
+  disabled = false,
   description,
   issue,
   onChange,
@@ -77,7 +79,7 @@ export function ScientificNumberInput({
       <div
         className={`${styles.inputGroup} ${hasError ? styles.inputGroupError : ''} ${
           hasWarning ? styles.inputGroupWarn : ''
-        }`}
+        } ${disabled ? styles.inputGroupDisabled : ''}`}
       >
         <input
           id={inputId}
@@ -86,6 +88,7 @@ export function ScientificNumberInput({
           step={step}
           min={min}
           max={max}
+          disabled={disabled}
           value={textValue}
           onChange={handleChange}
           onFocus={() => setIsFocused(true)}

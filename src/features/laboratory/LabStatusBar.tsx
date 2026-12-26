@@ -1,19 +1,27 @@
-import type { ConfigurationValidationResult, PreviewMode } from '@/types/simulation'
+import type {
+  BackendConnectionState,
+  ConfigurationValidationResult,
+  SimulationLifecycleState,
+} from '@/types/simulation'
 import styles from './LaboratoryShell.module.css'
 
 interface LabStatusBarProps {
-  previewMode: PreviewMode
   validation: ConfigurationValidationResult
+  backendStatus: BackendConnectionState
+  lifecycleState: SimulationLifecycleState
   savedCount: number
+  completedCount: number
+  modelVersion?: string
 }
 
-const MODE_LABELS: Record<PreviewMode, string> = {
-  concept: 'Apparatus concept',
-  schematic: 'Engineering schematic',
-  labelled: 'Labelled component view',
-}
-
-export function LabStatusBar({ previewMode, validation, savedCount }: LabStatusBarProps) {
+export function LabStatusBar({
+  validation,
+  backendStatus,
+  lifecycleState,
+  savedCount,
+  completedCount,
+  modelVersion,
+}: LabStatusBarProps) {
   const statusLabel = !validation.isValid
     ? `${validation.errors.length} validation error${validation.errors.length > 1 ? 's' : ''}`
     : validation.warnings.length > 0
@@ -26,11 +34,18 @@ export function LabStatusBar({ previewMode, validation, savedCount }: LabStatusB
       ? styles.statusWarn
       : styles.statusOk
 
+  const backendTone =
+    backendStatus === 'connected'
+      ? styles.statusOk
+      : backendStatus === 'offline'
+        ? styles.statusErr
+        : styles.statusWarn
+
   return (
     <footer className={styles.statusBar} aria-label="Workspace status bar">
       <div className={styles.statusGroup}>
         <span className={styles.statusItem}>
-          <span className={styles.statusKey}>View:</span> {MODE_LABELS[previewMode]}
+          <span className={styles.statusKey}>Run:</span> {lifecycleState}
         </span>
         <span className={styles.statusSep} aria-hidden="true">
           |
@@ -43,19 +58,22 @@ export function LabStatusBar({ previewMode, validation, savedCount }: LabStatusB
 
       <div className={styles.statusGroup}>
         <span className={styles.statusItem}>
-          <span className={styles.statusKey}>Units:</span> SI (μm, kg/m³, Pa·s, m, m³/h)
+          <span className={styles.statusKey}>Storage:</span> {savedCount} configs ·{' '}
+          {completedCount} completed
         </span>
         <span className={styles.statusSep} aria-hidden="true">
           |
         </span>
-        <span className={styles.statusItem}>
-          <span className={styles.statusKey}>Storage:</span> Local browser ({savedCount} saved)
-        </span>
-        <span className={styles.statusSep} aria-hidden="true">
-          |
-        </span>
-        <span className={styles.statusItem}>
-          <span className={styles.statusKey}>Solver:</span> Not connected (Phase 1)
+        <span className={`${styles.statusItem} ${backendTone}`}>
+          <span className={styles.statusDot} aria-hidden="true" />
+          <span>
+            Engine:{' '}
+            {backendStatus === 'connected'
+              ? `Connected (${modelVersion ?? 'FastAPI'})`
+              : backendStatus === 'checking'
+                ? 'Checking...'
+                : 'Offline'}
+          </span>
         </span>
       </div>
     </footer>

@@ -1,28 +1,56 @@
-import { Activity, Info } from 'lucide-react'
+import { Activity, AlertTriangle, CheckCircle2, ClipboardPlus, Info } from 'lucide-react'
 import { APPARATUS_COMPONENTS } from '@/lib/constants'
 import { useExperiment } from '@/features/experiments/ExperimentContext'
 import styles from './LaboratoryPanels.module.css'
 
-const EXPECTED_OUTPUT_ROWS = [
-  { key: 'settlingVelocityMmS', label: 'Settling velocity', symbol: 'v_s', unit: 'mm/s' },
-  { key: 'particleReynoldsNumber', label: 'Particle Reynolds no.', symbol: 'Re_p', unit: '—' },
-  { key: 'surfaceOverflowRateMmS', label: 'Surface overflow rate', symbol: 'v_0', unit: 'mm/s' },
-  { key: 'detentionTimeMin', label: 'Detention time', symbol: 't', unit: 'min' },
-  { key: 'idealRemovalEfficiencyPct', label: 'Ideal removal efficiency', symbol: 'η', unit: '%' },
-] as const
+interface InspectorPanelProps {
+  onOpenRecordModal: () => void
+}
 
-export function InspectorPanel() {
-  const { selectedComponent, setSelectedComponent, simulationResults } = useExperiment()
+function formatNum(value: number | null | undefined, digits = 3): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—'
+  return value.toFixed(digits)
+}
+
+export function InspectorPanel({ onOpenRecordModal }: InspectorPanelProps) {
+  const {
+    selectedComponent,
+    setSelectedComponent,
+    simulationResult,
+    telemetry,
+    lifecycleState,
+    sludgeDrainOpen,
+    setSludgeDrainOpen,
+  } = useExperiment()
 
   const activeSpec =
     APPARATUS_COMPONENTS.find((c) => c.id === selectedComponent) ?? APPARATUS_COMPONENTS[0]
 
+  const out = simulationResult?.outputs
+
+  const validityBadge = !simulationResult ? (
+    <span className={styles.notCalcBadge}>
+      <Activity size={11} strokeWidth={2} aria-hidden="true" />
+      <span>Not calculated</span>
+    </span>
+  ) : simulationResult.model_supported ? (
+    <span className={styles.validBadge}>
+      <CheckCircle2 size={11} strokeWidth={2} aria-hidden="true" />
+      <span>Stokes Valid</span>
+    </span>
+  ) : (
+    <span className={styles.warnBadge}>
+      <AlertTriangle size={11} strokeWidth={2} aria-hidden="true" />
+      <span>Unsupported Regime</span>
+    </span>
+  )
+
   return (
-    <aside className={styles.rightPanel} aria-label="Apparatus inspector and expected outputs">
+    <aside className={styles.rightPanel} aria-label="Apparatus inspector and scientific results">
       <div className={styles.panelHeader}>
         <div>
-          <h2 className={styles.panelTitle}>Inspector</h2>
-          <p className={styles.panelSubtitle}>Equipment components &amp; solver outputs</p>
+          <h2 className={styles.panelTitle}>Inspector &amp; Telemetry</h2>
+          <p className={styles.panelSubtitle}>Equipment, solver outputs &amp; cohort counts</p>
         </div>
       </div>
 
@@ -59,45 +87,175 @@ export function InspectorPanel() {
             </div>
             <p className={styles.detailTitle}>{activeSpec.name}</p>
             <p className={styles.detailText}>{activeSpec.role}</p>
-            <p className={styles.detailNote}>{activeSpec.designNotes}</p>
+            {activeSpec.id === 'sludge-discharge' && (
+              <button
+                type="button"
+                className={styles.guidedBtnSecondary}
+                style={{ marginTop: '8px' }}
+                onClick={() => setSludgeDrainOpen(!sludgeDrainOpen)}
+              >
+                {sludgeDrainOpen
+                  ? 'Close Sludge Valve (Demo)'
+                  : 'Operate Sludge Valve (Visual Demo)'}
+              </button>
+            )}
           </div>
         </section>
 
-        {/* Expected Outputs (Explicitly Unavailable in Phase 1) */}
+        {/* Scientific Results from Python FastAPI Engine */}
         <section className={styles.inspectorBlock} aria-labelledby="inspector-outputs-heading">
           <div className={styles.outputsHeadingRow}>
             <h3 id="inspector-outputs-heading" className={styles.blockHeading}>
-              Expected Outputs
+              Scientific Results
             </h3>
-            <span className={styles.notCalcBadge}>
-              <Activity size={11} strokeWidth={2} aria-hidden="true" />
-              <span>Not calculated</span>
-            </span>
+            {validityBadge}
           </div>
 
           <dl className={styles.outputTable}>
-            {EXPECTED_OUTPUT_ROWS.map((row) => {
-              const val = simulationResults[row.key]
-              return (
-                <div key={row.key} className={styles.outputRow}>
-                  <dt className={styles.outputTerm}>
-                    <span>{row.label}</span>
-                    <span className={styles.fieldSymbol}>{row.symbol}</span>
-                  </dt>
-                  <dd className={styles.outputValue}>
-                    <span>{val === null ? '—' : val}</span>
-                    <span className={styles.outputUnit}>{row.unit}</span>
-                  </dd>
-                </div>
-              )
-            })}
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Settling velocity</span>
+                <span className={styles.fieldSymbol}>v_s</span>
+              </dt>
+              <dd className={styles.outputValue}>
+                <span>{formatNum(out?.settling_velocity_mm_s, 3)}</span>
+                <span className={styles.outputUnit}>mm/s</span>
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Particle Reynolds no.</span>
+                <span className={styles.fieldSymbol}>Re_p</span>
+              </dt>
+              <dd className={styles.outputValue}>
+                <span>{formatNum(out?.particle_reynolds_number, 4)}</span>
+                <span className={styles.outputUnit}>—</span>
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Surface overflow rate</span>
+                <span className={styles.fieldSymbol}>v_0</span>
+              </dt>
+              <dd className={styles.outputValue}>
+                <span>{formatNum(out?.surface_overflow_rate_mm_s, 3)}</span>
+                <span className={styles.outputUnit}>mm/s</span>
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Horizontal velocity</span>
+                <span className={styles.fieldSymbol}>u</span>
+              </dt>
+              <dd className={styles.outputValue}>
+                <span>{formatNum(out?.horizontal_velocity_mm_s, 3)}</span>
+                <span className={styles.outputUnit}>mm/s</span>
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Detention time</span>
+                <span className={styles.fieldSymbol}>t_d</span>
+              </dt>
+              <dd className={styles.outputValue}>
+                <span>{formatNum(out?.detention_time_min, 1)}</span>
+                <span className={styles.outputUnit}>min</span>
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>
+                <span>Ideal removal efficiency</span>
+                <span className={styles.fieldSymbol}>η</span>
+              </dt>
+              <dd className={styles.outputValueStrong}>
+                <span>
+                  {out?.ideal_removal_efficiency_pct != null
+                    ? `${out.ideal_removal_efficiency_pct.toFixed(1)}`
+                    : simulationResult && !simulationResult.model_supported
+                      ? 'Unsupported'
+                      : '—'}
+                </span>
+                <span className={styles.outputUnit}>%</span>
+              </dd>
+            </div>
           </dl>
 
-          <div className={styles.phaseNotice}>
-            <Info size={14} strokeWidth={1.75} aria-hidden="true" />
+          {simulationResult && simulationResult.warnings.length > 0 && (
+            <div className={styles.issueWarn} style={{ marginBottom: '10px' }} role="status">
+              {simulationResult.warnings.map((w, idx) => (
+                <div key={idx}>{w}</div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Live Particle Cohort Telemetry */}
+        <section className={styles.inspectorBlock} aria-labelledby="inspector-cohort-heading">
+          <div className={styles.outputsHeadingRow}>
+            <h3 id="inspector-cohort-heading" className={styles.blockHeading}>
+              Particle Cohort
+            </h3>
+            <span className={styles.notCalcBadge}>{lifecycleState}</span>
+          </div>
+
+          <dl className={styles.outputTable}>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>Injected cohort</dt>
+              <dd className={styles.outputValue}>{telemetry.injectedCount || '—'}</dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>Suspended / entering</dt>
+              <dd className={styles.outputValue}>
+                {telemetry.injectedCount
+                  ? telemetry.suspendedCount + telemetry.enteringCount
+                  : '—'}
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>Captured (settled)</dt>
+              <dd className={styles.outputValueCaptured}>
+                {telemetry.injectedCount ? telemetry.capturedCount : '—'}
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>Escaped (weir)</dt>
+              <dd className={styles.outputValueEscaped}>
+                {telemetry.injectedCount ? telemetry.escapedCount : '—'}
+              </dd>
+            </div>
+            <div className={styles.outputRow}>
+              <dt className={styles.outputTerm}>Observed sample capture</dt>
+              <dd className={styles.outputValueStrong}>
+                <span>
+                  {telemetry.observedRemovalPct !== null
+                    ? telemetry.observedRemovalPct.toFixed(1)
+                    : '—'}
+                </span>
+                <span className={styles.outputUnit}>%</span>
+              </dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            className={styles.guidedBtn}
+            disabled={lifecycleState !== 'completed'}
+            onClick={onOpenRecordModal}
+            title={
+              lifecycleState === 'completed'
+                ? 'Save completed experiment results and observations'
+                : 'Complete a simulation run to record an experiment observation'
+            }
+          >
+            <ClipboardPlus size={13} strokeWidth={1.75} aria-hidden="true" />
+            <span>Record Experiment Observation</span>
+          </button>
+
+          <div className={styles.phaseNotice} style={{ marginTop: '10px' }}>
+            <Info size={13} strokeWidth={1.75} aria-hidden="true" />
             <p>
-              Numerical solver pending Phase 2/3 Python FastAPI integration. Values remain
-              unavailable rather than computed client-side.
+              Model assumes ideal Type I discrete settling (Re_p &lt; 0.1) with plug flow and zero
+              resuspension.
             </p>
           </div>
         </section>
