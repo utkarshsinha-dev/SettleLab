@@ -1,11 +1,14 @@
 import { DEFAULT_EXPERIMENT_CONFIG } from '@/lib/constants'
 import type {
+  CompletedExperimentRecord,
   ExperimentConfiguration,
   SavedConfigurationRecord,
   SavedConfigurationsStoreV1,
+  SavedConfigurationsStoreV2,
 } from '@/types/simulation'
 
-export const STORAGE_KEY = 'settlelab.workspace.v1'
+export const STORAGE_KEY = 'settlelab.workspace.v2'
+export const LEGACY_STORAGE_KEY_V1 = 'settlelab.workspace.v1'
 
 function cloneConfig(config: ExperimentConfiguration): ExperimentConfiguration {
   return {
@@ -72,43 +75,79 @@ function sanitizeConfig(raw: unknown): ExperimentConfiguration {
   }
 }
 
-export function loadWorkspaceStore(): SavedConfigurationsStoreV1 {
-  const fallback: SavedConfigurationsStoreV1 = {
-    schemaVersion: 1,
+function sanitizeRecords(rawRecords: unknown): SavedConfigurationRecord[] {
+  if (!Array.isArray(rawRecords)) return []
+  return rawRecords
+    .filter((r): r is SavedConfigurationRecord => Boolean(r && typeof r.id === 'string'))
+    .map((r) => ({
+      id: r.id,
+      name: typeof r.name === 'string' && r.name.trim() ? r.name : 'Untitled Configuration',
+      notes: typeof r.notes === 'string' ? r.notes : '',
+      createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString(),
+      updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),
+      configuration: sanitizeConfig(r.configuration),
+    }))
+}
+
+function sanitizeCompletedExperiments(rawList: unknown): CompletedExperimentRecord[] {
+  if (!Array.isArray(rawList)) return []
+  return rawList.filter(
+    (r): r is CompletedExperimentRecord =>
+      Boolean(
+        r &&
+          typeof r === 'object' &&
+          typeof (r as CompletedExperimentRecord).id === 'string' &&
+          (r as CompletedExperimentRecord).outputs &&
+          (r as CompletedExperimentRecord).particleTelemetry,
+      ),
+  )
+}
+
+export function loadWorkspaceStore(): SavedConfigurationsStoreV2 {
+  const fallback: SavedConfigurationsStoreV2 = {
+    schemaVersion: 2,
     activeDraft: cloneConfig(DEFAULT_EXPERIMENT_CONFIG),
     records: [],
+    completedExperiments: [],
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return fallback
-    const parsed = JSON.parse(raw) as Partial<SavedConfigurationsStoreV1>
-    if (parsed.schemaVersion !== 1) return fallback
-
-    const records: SavedConfigurationRecord[] = Array.isArray(parsed.records)
-      ? parsed.records
-          .filter((r): r is SavedConfigurationRecord => Boolean(r && typeof r.id === 'string'))
-          .map((r) => ({
-            id: r.id,
-            name: typeof r.name === 'string' && r.name.trim() ? r.name : 'Untitled Configuration',
-            notes: typeof r.notes === 'string' ? r.notes : '',
-            createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString(),
-            updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString(),
-            configuration: sanitizeConfig(r.configuration),
-          }))
-      : []
-
-    return {
-      schemaVersion: 1,
-      activeDraft: sanitizeConfig(parsed.activeDraft),
-      records,
+    const rawV2 = window.localStorage.getItem(STORAGE_KEY)
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2) as Partial<SavedConfigurationsStoreV2>
+      if (parsed.schemaVersion === 2) {
+        return {
+          schemaVersion: 2,
+          activeDraft: sanitizeConfig(parsed.activeDraft),
+          records: sanitizeRecords(parsed.records),
+          completedExperiments: sanitizeCompletedExperiments(parsed.completedExperiments),
+        }
+      }
     }
+
+    // Migrate Phase 1 schemaVersion: 1 store seamlessly
+    const rawV1 = window.localStorage.getItem(LEGACY_STORAGE_KEY_V1)
+    if (rawV1) {
+      const parsedV1 = JSON.parse(rawV1) as Partial<SavedConfigurationsStoreV1>
+      if (parsedV1.schemaVersion === 1) {
+        const migrated: SavedConfigurationsStoreV2 = {
+          schemaVersion: 2,
+          activeDraft: sanitizeConfig(parsedV1.activeDraft),
+          records: sanitizeRecords(parsedV1.records),
+          completedExperiments: [],
+        }
+        persistWorkspaceStore(migrated)
+        return migrated
+      }
+    }
+
+    return fallback
   } catch {
     return fallback
   }
 }
 
-export function persistWorkspaceStore(store: SavedConfigurationsStoreV1): void {
+export function persistWorkspaceStore(store: SavedConfigurationsStoreV2): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store))
   } catch {
