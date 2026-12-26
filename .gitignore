@@ -23,6 +23,7 @@ __pycache__/
 *.py[cod]
 
 # Test & coverage artifacts
+.pytest_cache/
 coverage/
 playwright-report/
 test-results/

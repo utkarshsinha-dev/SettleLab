@@ -4,6 +4,7 @@ import {
   HelpCircle,
   Maximize2,
   Minimize2,
+  Presentation,
   RotateCcw,
 } from 'lucide-react'
 import { SettleLabLogo } from '@/components/ui/SettleLabLogo'
@@ -13,6 +14,8 @@ import styles from './LaboratoryShell.module.css'
 interface LabToolbarProps {
   isFocusMode: boolean
   onToggleFocusMode: () => void
+  isExhibitionMode: boolean
+  onToggleExhibitionMode: () => void
   onOpenSaveModal: () => void
   onOpenHelpModal: () => void
 }
@@ -20,10 +23,19 @@ interface LabToolbarProps {
 export function LabToolbar({
   isFocusMode,
   onToggleFocusMode,
+  isExhibitionMode,
+  onToggleExhibitionMode,
   onOpenSaveModal,
   onOpenHelpModal,
 }: LabToolbarProps) {
-  const { config, setConfigName, resetToDefault, validation } = useExperiment()
+  const {
+    config,
+    setConfigName,
+    resetToDefault,
+    validation,
+    backendStatus,
+    inputsLocked,
+  } = useExperiment()
 
   return (
     <header className={styles.toolbarWrapper}>
@@ -86,8 +98,17 @@ export function LabToolbar({
         </nav>
 
         <div className={styles.toolbarRight}>
-          <span className={styles.previewBadge} title="Phase 1 apparatus preview mode">
-            Preview Mode
+          <span
+            className={
+              backendStatus === 'connected' ? styles.engineOnlineBadge : styles.engineOfflineBadge
+            }
+            title="Python FastAPI scientific solver status"
+          >
+            {backendStatus === 'connected'
+              ? '3D Lab · Solver Ready'
+              : backendStatus === 'checking'
+                ? 'Connecting Solver...'
+                : 'Solver Offline'}
           </span>
 
           <button
@@ -95,11 +116,7 @@ export function LabToolbar({
             className={styles.toolbarBtnPrimary}
             onClick={onOpenSaveModal}
             disabled={!validation.isValid}
-            title={
-              validation.isValid
-                ? 'Save configuration to local Runs library'
-                : 'Resolve input validation errors before saving'
-            }
+            title="Save configuration to local Runs library"
           >
             <BookmarkPlus size={14} strokeWidth={1.75} aria-hidden="true" />
             <span>Save Config</span>
@@ -108,12 +125,26 @@ export function LabToolbar({
           <button
             type="button"
             className={styles.toolbarBtn}
+            disabled={inputsLocked}
             onClick={resetToDefault}
             aria-label="Reset configuration to default benchmark"
             title="Reset configuration to benchmark defaults"
           >
             <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
             <span className={styles.btnLabelDesktop}>Reset</span>
+          </button>
+
+          <button
+            type="button"
+            className={`${styles.toolbarBtn} ${styles.focusDesktopOnly} ${
+              isExhibitionMode ? styles.toolbarBtnActive : ''
+            }`}
+            onClick={onToggleExhibitionMode}
+            aria-pressed={isExhibitionMode}
+            title="Toggle Exhibition Mode (E)"
+          >
+            <Presentation size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span className={styles.btnLabelDesktop}>Exhibit</span>
           </button>
 
           <button

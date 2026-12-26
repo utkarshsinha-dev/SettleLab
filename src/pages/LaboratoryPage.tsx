@@ -6,18 +6,34 @@ import { InspectorPanel } from '@/features/laboratory/InspectorPanel'
 import { LabToolbar } from '@/features/laboratory/LabToolbar'
 import { SimulationTimelineBar } from '@/features/laboratory/SimulationTimelineBar'
 import { LabStatusBar } from '@/features/laboratory/LabStatusBar'
-import { LabHelpModal, SaveConfigModal } from '@/features/laboratory/LabModals'
-import type { PreviewMode } from '@/types/simulation'
+import {
+  LabHelpModal,
+  RecordObservationModal,
+  SaveConfigModal,
+} from '@/features/laboratory/LabModals'
 import styles from '@/features/laboratory/LaboratoryShell.module.css'
 
 type MobileTab = 'viewport' | 'setup' | 'inspector'
 
 export function LaboratoryPage() {
-  const { config, validation, savedRuns, saveConfiguration } = useExperiment()
-  const [previewMode, setPreviewMode] = useState<PreviewMode>('concept')
+  const {
+    config,
+    validation,
+    backendStatus,
+    lifecycleState,
+    simulationResult,
+    telemetry,
+    savedRuns,
+    completedExperiments,
+    saveConfiguration,
+    saveCompletedExperiment,
+  } = useExperiment()
+
   const [isFocusMode, setIsFocusMode] = useState(false)
+  const [isExhibitionMode, setIsExhibitionMode] = useState(false)
   const [mobileTab, setMobileTab] = useState<MobileTab>('viewport')
   const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [recordModalOpen, setRecordModalOpen] = useState(false)
   const [helpModalOpen, setHelpModalOpen] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [isCompactViewport, setIsCompactViewport] = useState(() =>
@@ -43,12 +59,13 @@ export function LaboratoryPage() {
       if (e.key === 'f' || e.key === 'F') {
         e.preventDefault()
         setIsFocusMode((v) => !v)
-      } else if (e.key === '1') {
-        setPreviewMode('concept')
-      } else if (e.key === '2') {
-        setPreviewMode('schematic')
-      } else if (e.key === '3') {
-        setPreviewMode('labelled')
+      } else if (e.key === 'e' || e.key === 'E') {
+        e.preventDefault()
+        setIsExhibitionMode((v) => {
+          const next = !v
+          setIsFocusMode(next)
+          return next
+        })
       } else if (e.key === '?') {
         e.preventDefault()
         setHelpModalOpen(true)
@@ -58,10 +75,21 @@ export function LaboratoryPage() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
+  const showToast = (msg: string) => {
+    setToastMessage(msg)
+    window.setTimeout(() => setToastMessage(null), 3400)
+  }
+
   const handleSave = (name: string, notes: string) => {
     const record = saveConfiguration(name, notes)
-    setToastMessage(`Saved configuration "${record.name}" to Runs.`)
-    window.setTimeout(() => setToastMessage(null), 3200)
+    showToast(`Saved configuration "${record.name}" to Runs.`)
+  }
+
+  const handleRecordObservation = (observations: string, runLabel: string) => {
+    const record = saveCompletedExperiment(observations, runLabel)
+    if (record) {
+      showToast(`Recorded completed experiment "${record.runLabel}" in Notebook.`)
+    }
   }
 
   const showSetup = isCompactViewport ? mobileTab === 'setup' : !isFocusMode
@@ -72,12 +100,22 @@ export function LaboratoryPage() {
     <div className={styles.shell}>
       <LabToolbar
         isFocusMode={isFocusMode}
-        onToggleFocusMode={() => setIsFocusMode((v) => !v)}
+        onToggleFocusMode={() => {
+          setIsFocusMode((v) => !v)
+          if (isExhibitionMode) setIsExhibitionMode(false)
+        }}
+        isExhibitionMode={isExhibitionMode}
+        onToggleExhibitionMode={() => {
+          setIsExhibitionMode((v) => {
+            const next = !v
+            setIsFocusMode(next)
+            return next
+          })
+        }}
         onOpenSaveModal={() => setSaveModalOpen(true)}
         onOpenHelpModal={() => setHelpModalOpen(true)}
       />
 
-      {/* Responsive Tab Bar on Tablets & Mobile */}
       <div className={styles.mobileTabBar} role="tablist" aria-label="Laboratory workspace panels">
         <button
           type="button"
@@ -88,7 +126,7 @@ export function LaboratoryPage() {
           }`}
           onClick={() => setMobileTab('viewport')}
         >
-          Apparatus Viewport
+          3D Viewport
         </button>
         <button
           type="button"
@@ -120,22 +158,26 @@ export function LaboratoryPage() {
         {showViewport && (
           <div className={styles.centerColumn}>
             <ApparatusViewport
-              previewMode={previewMode}
-              onPreviewModeChange={setPreviewMode}
               isFocusMode={isFocusMode}
               onToggleFocusMode={() => setIsFocusMode((v) => !v)}
+              isExhibitionMode={isExhibitionMode}
             />
             <SimulationTimelineBar />
           </div>
         )}
 
-        {showInspector && <InspectorPanel />}
+        {showInspector && (
+          <InspectorPanel onOpenRecordModal={() => setRecordModalOpen(true)} />
+        )}
       </main>
 
       <LabStatusBar
-        previewMode={previewMode}
         validation={validation}
+        backendStatus={backendStatus}
+        lifecycleState={lifecycleState}
         savedCount={savedRuns.length}
+        completedCount={completedExperiments.length}
+        modelVersion={simulationResult?.model_version}
       />
 
       <SaveConfigModal
@@ -143,6 +185,15 @@ export function LaboratoryPage() {
         defaultName={config.name}
         onClose={() => setSaveModalOpen(false)}
         onSave={handleSave}
+      />
+
+      <RecordObservationModal
+        open={recordModalOpen}
+        defaultLabel={config.name}
+        idealRemovalPct={simulationResult?.outputs.ideal_removal_efficiency_pct ?? null}
+        observedRemovalPct={telemetry.observedRemovalPct}
+        onClose={() => setRecordModalOpen(false)}
+        onSave={handleRecordObservation}
       />
 
       <LabHelpModal open={helpModalOpen} onClose={() => setHelpModalOpen(false)} />

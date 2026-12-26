@@ -57,6 +57,7 @@ export const EMPTY_SIMULATION_RESULTS: FutureSimulationResults = {
   settlingVelocityMmS: null,
   particleReynoldsNumber: null,
   surfaceOverflowRateMmS: null,
+  horizontalVelocityMmS: null,
   detentionTimeMin: null,
   idealRemovalEfficiencyPct: null,
   stokesRegimeValid: null,

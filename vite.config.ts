@@ -9,12 +9,24 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'),
     },
   },
+  optimizeDeps: {
+    exclude: ['plotly.js-basic-dist-min'],
+  },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {
         manualChunks: {
           katex: ['katex'],
           router: ['react-router-dom'],
+          three: ['three'],
         },
       },
     },

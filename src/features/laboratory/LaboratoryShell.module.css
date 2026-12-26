@@ -126,15 +126,32 @@
   flex-shrink: 0;
 }
 
-.previewBadge {
+.previewBadge,
+.engineOnlineBadge,
+.engineOfflineBadge {
   padding: 3px 8px;
   font-family: var(--font-mono);
   font-size: 0.67rem;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.previewBadge {
   color: var(--lab-accent-bright);
   background-color: var(--lab-accent-soft);
   border: 1px solid rgba(79, 166, 181, 0.35);
-  border-radius: var(--radius-xs);
-  white-space: nowrap;
+}
+
+.engineOnlineBadge {
+  color: #62d1b2;
+  background-color: var(--status-ok-bg);
+  border: 1px solid rgba(46, 133, 110, 0.45);
+}
+
+.engineOfflineBadge {
+  color: #f3a8a5;
+  background-color: var(--status-error-bg);
+  border: 1px solid rgba(200, 84, 80, 0.45);
 }
 
 .toolbarBtn,
@@ -251,19 +268,98 @@
   gap: var(--space-2);
 }
 
-.simBtn {
+.simBtn,
+.simBtnInteractive,
+.simBtnPrimary,
+.simBtnActive {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   height: 26px;
-  padding: 0 9px;
+  padding: 0 10px;
   border: 1px solid var(--lab-border);
   border-radius: var(--radius-xs);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.simBtn {
   background-color: var(--lab-toolbar);
   color: var(--lab-text-muted);
-  font-size: 0.72rem;
   cursor: not-allowed;
   opacity: 0.65;
+}
+
+.simBtnInteractive {
+  background-color: var(--lab-toolbar);
+  color: var(--lab-text);
+}
+
+.simBtnInteractive:hover:not(:disabled) {
+  border-color: var(--lab-text-muted);
+}
+
+.simBtnInteractive:disabled,
+.simBtnPrimary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.simBtnPrimary {
+  background-color: var(--pub-accent);
+  border-color: var(--lab-accent);
+  color: #ffffff;
+}
+
+.simBtnPrimary:hover:not(:disabled) {
+  background-color: #1d616c;
+}
+
+.simBtnActive {
+  background-color: var(--status-ok-bg);
+  border-color: var(--status-ok);
+  color: #62d1b2;
+}
+
+.simSelectActive {
+  height: 26px;
+  padding: 0 6px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--lab-text);
+}
+
+.progressWrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.progressTrack {
+  flex: 1 1 auto;
+  height: 6px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background-color: var(--lab-accent-bright);
+  transition: width 120ms linear;
+}
+
+.timelineStateLabel {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--lab-text-secondary);
+  white-space: nowrap;
 }
 
 .simMetaGroup,
@@ -503,6 +599,8 @@
 
 @media (max-width: 1120px) {
   .previewBadge,
+  .engineOnlineBadge,
+  .engineOfflineBadge,
   .experimentNameWrap {
     display: none;
   }

@@ -97,9 +97,10 @@ export function HomePage() {
               </div>
             </div>
             <figcaption className={styles.heroCaption}>
-              Apparatus concept render illustrating transparent tank walls, stainless steel
-              supports, distribution baffle, settling zone, overflow weir, and sludge hopper.
-              Interactive 3D simulation will be introduced in Phase 2/3.
+              Concept cross-section of the continuous rectangular sedimentation tank showing
+              transparent acrylic walls, structural steel supports, distribution baffle, settling
+              zone, overflow weir, and sludge hopper. Enter the Laboratory for the interactive 3D
+              experiment.
             </figcaption>
           </figure>
         </div>
@@ -279,15 +280,16 @@ export function HomePage() {
         <div className={`pub-container ${styles.statusAcademicGrid}`}>
           <div className={styles.statusPanel}>
             <p className="section-eyebrow">E · Virtual Laboratory Status</p>
-            <h2 className={styles.panelHeading}>Phase 1 Foundation &amp; Next Phases</h2>
+            <h2 className={styles.panelHeading}>Phase 2: Interactive 3D Laboratory &amp; Solver</h2>
             <p className={styles.panelText}>
-              Phase 1 delivers the engineering workspace shell, interactive equipment inspection,
-              validated parameter configuration, local run storage, and theoretical reference pages.
+              SettleLab combines an interactive Three.js / React Three Fiber 3D sedimentation bench
+              with an authoritative Python FastAPI + NumPy scientific engine evaluating Type I
+              discrete Stokes settling.
             </p>
             <p className={styles.panelText}>
-              Real-time Three.js 3D particle animation and the authoritative Python FastAPI + NumPy
-              numerical solver will be integrated in Phase 2/3 without altering the workspace
-              structure.
+              Configure parameters, operate 3D valves and start/stop controls, accelerate simulated
+              time up to 120×, record completed experiments in the Notebook, and analyse parametric
+              sweeps with Plotly.
             </p>
             <div className={styles.panelActions}>
               <Link to="/laboratory" className="btn btn-primary">
