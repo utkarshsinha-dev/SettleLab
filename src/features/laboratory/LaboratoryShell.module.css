@@ -1,0 +1,550 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background-color: var(--lab-bg);
+  color: var(--lab-text);
+  overflow: hidden;
+}
+
+/* Application Toolbar */
+.toolbarWrapper {
+  flex-shrink: 0;
+  background-color: var(--lab-toolbar);
+  border-bottom: 1px solid var(--lab-border);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: 48px;
+  padding-inline: var(--space-3);
+}
+
+.mobileRouteBar {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px var(--space-2);
+  background-color: var(--lab-panel);
+  border-top: 1px solid var(--lab-border-subtle);
+}
+
+.mobileRouteItem {
+  flex: 1 1 0;
+  text-align: center;
+  padding: 4px 6px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--lab-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.mobileRouteItemActive {
+  background-color: var(--lab-toolbar);
+  color: var(--lab-text);
+  box-shadow: inset 0 -2px 0 var(--lab-accent-bright);
+}
+
+.toolbarLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.brandLink {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.toolbarDivider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--lab-border);
+  flex-shrink: 0;
+}
+
+.experimentNameWrap {
+  width: 236px;
+}
+
+.experimentNameInput {
+  width: 100%;
+  padding: 4px 8px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-xs);
+  color: var(--lab-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.experimentNameInput:focus {
+  outline: none;
+  border-color: var(--lab-accent-bright);
+}
+
+.toolbarNav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.navItem {
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--lab-text-secondary);
+  text-decoration: none;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.navItem:hover {
+  color: var(--lab-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.navItemActive {
+  color: var(--lab-text);
+  background-color: var(--lab-panel);
+  box-shadow: inset 0 -2px 0 var(--lab-accent-bright);
+}
+
+.toolbarRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.previewBadge {
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: var(--lab-accent-bright);
+  background-color: var(--lab-accent-soft);
+  border: 1px solid rgba(79, 166, 181, 0.35);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+.toolbarBtn,
+.toolbarBtnPrimary,
+.toolbarIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--lab-border);
+  background-color: var(--lab-panel);
+  color: var(--lab-text);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.toolbarBtn:hover,
+.toolbarIconBtn:hover {
+  background-color: var(--lab-panel-elevated);
+  border-color: var(--lab-text-muted);
+}
+
+.toolbarBtnActive {
+  background-color: var(--lab-accent-soft);
+  border-color: var(--lab-accent-bright);
+  color: var(--lab-accent-bright);
+}
+
+.toolbarBtnPrimary {
+  background-color: var(--pub-accent);
+  border-color: var(--lab-accent);
+  color: #ffffff;
+}
+
+.toolbarBtnPrimary:hover:not(:disabled) {
+  background-color: #1d616c;
+}
+
+.toolbarBtnPrimary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.toolbarIconBtn {
+  width: 30px;
+  padding: 0;
+  color: var(--lab-text-secondary);
+}
+
+/* Main Workspace Area */
+.workspaceBody {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.centerColumn {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Mobile / Tablet Panel Tabs */
+.mobileTabBar {
+  display: none;
+  background-color: var(--lab-panel-elevated);
+  border-bottom: 1px solid var(--lab-border);
+  padding: 4px var(--space-2);
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mobileTabBtn {
+  flex: 1 1 0;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--lab-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.mobileTabBtnActive {
+  background-color: var(--lab-toolbar);
+  border-color: var(--lab-border);
+  color: var(--lab-text);
+}
+
+/* Bottom Timeline Bar */
+.timelineBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 6px var(--space-3);
+  background-color: var(--lab-panel);
+  border-top: 1px solid var(--lab-border);
+  flex-shrink: 0;
+}
+
+.timelineControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.simBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-xs);
+  background-color: var(--lab-toolbar);
+  color: var(--lab-text-muted);
+  font-size: 0.72rem;
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.simMetaGroup,
+.simTimeBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--lab-border-subtle);
+}
+
+.simMetaLabel {
+  font-size: 0.7rem;
+  color: var(--lab-text-muted);
+}
+
+.simSelect {
+  height: 26px;
+  padding: 0 6px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--lab-text-muted);
+  opacity: 0.65;
+}
+
+.simTimeValue {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--lab-text-secondary);
+}
+
+.timelineNotice {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--lab-text-muted);
+}
+
+/* Status Bar */
+.statusBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px var(--space-3);
+  background-color: #111519;
+  border-top: 1px solid var(--lab-border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--lab-text-secondary);
+  flex-shrink: 0;
+}
+
+.statusGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.statusItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.statusKey {
+  color: var(--lab-text-muted);
+}
+
+.statusSep {
+  color: var(--lab-border);
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.statusOk {
+  color: #54b89c;
+}
+
+.statusWarn {
+  color: #e4b668;
+}
+
+.statusErr {
+  color: #e57975;
+}
+
+/* Modals */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 13, 16, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 50;
+}
+
+.modalDialog {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--lab-panel);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--lab-toolbar);
+  border-bottom: 1px solid var(--lab-border);
+}
+
+.modalTitle {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--lab-text);
+}
+
+.modalCloseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--lab-text-secondary);
+}
+
+.modalCloseBtn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--lab-text);
+}
+
+.modalBody {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.modalLead {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--lab-text-secondary);
+}
+
+.modalLabel {
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--lab-text);
+}
+
+.modalInput,
+.modalTextarea {
+  width: 100%;
+  padding: 7px 10px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-xs);
+  color: var(--lab-text);
+  font-size: 0.82rem;
+}
+
+.modalInput:focus,
+.modalTextarea:focus {
+  outline: none;
+  border-color: var(--lab-accent-bright);
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.shortcutTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.shortcutTable th,
+.shortcutTable td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--lab-border-subtle);
+  text-align: left;
+}
+
+.shortcutTable th {
+  color: var(--lab-text-muted);
+  font-weight: 500;
+}
+
+.shortcutTable kbd {
+  padding: 2px 5px;
+  background-color: var(--lab-input);
+  border: 1px solid var(--lab-border);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+/* Toast feedback inside shell */
+.saveToast {
+  position: fixed;
+  right: 16px;
+  bottom: 36px;
+  padding: 8px 12px;
+  background-color: var(--lab-panel-elevated);
+  border: 1px solid var(--lab-accent);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+  color: var(--lab-text);
+  box-shadow: var(--shadow-panel);
+  z-index: 40;
+}
+
+@media (max-width: 1120px) {
+  .previewBadge,
+  .experimentNameWrap {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .mobileTabBar {
+    display: flex;
+  }
+
+  .btnLabelDesktop {
+    display: none;
+  }
+
+  .toolbarNav {
+    display: none;
+  }
+
+  .mobileRouteBar {
+    display: flex;
+  }
+
+  .timelineNotice {
+    display: none;
+  }
+
+  .focusDesktopOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .statusSep {
+    display: none;
+  }
+
+  .statusBar {
+    gap: 4px var(--space-3);
+  }
+
+  .simTimeBox {
+    padding-left: 0;
+    border-left: none;
+  }
+}

@@ -1,0 +1,538 @@
+.pageHeader {
+  padding-block: var(--space-8) var(--space-6);
+  background-color: var(--pub-surface);
+  border-bottom: 1px solid var(--pub-border);
+}
+
+.pageTitle {
+  margin: 0 0 var(--space-2);
+  font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--pub-text);
+}
+
+.pageLead {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.58;
+  color: var(--pub-text-secondary);
+  max-width: 68ch;
+}
+
+.contentSection {
+  padding-block: var(--space-8);
+}
+
+/* Theory Two-Column Layout with Sticky TOC */
+.docLayout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+.tocNav {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-6));
+  padding: var(--space-4);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+}
+
+.tocTitle {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pub-accent);
+}
+
+.tocList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tocList a {
+  display: block;
+  padding: 4px 6px;
+  font-size: 0.8rem;
+  color: var(--pub-text-secondary);
+  text-decoration: none;
+  border-radius: var(--radius-xs);
+}
+
+.tocList a:hover {
+  color: var(--pub-accent);
+  background-color: var(--pub-surface-subtle);
+}
+
+.docBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.docCard {
+  padding: var(--space-6);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-md);
+}
+
+.docCard h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--pub-text);
+}
+
+.docCard p {
+  margin: 0 0 var(--space-3);
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--pub-text-secondary);
+}
+
+.docCard p:last-child {
+  margin-bottom: 0;
+}
+
+.equationBox {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background-color: var(--pub-bg);
+  border: 1px solid var(--pub-border);
+  border-left: 3px solid var(--pub-accent);
+  border-radius: var(--radius-xs);
+  overflow-x: auto;
+}
+
+.diagramBox {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background-color: var(--pub-bg);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+}
+
+.calloutNote {
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--pub-accent-soft);
+  border: 1px solid rgba(23, 77, 86, 0.25);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--pub-text);
+}
+
+.bulletList {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--pub-text-secondary);
+}
+
+/* Tables */
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--pub-surface);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pub-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.dataTable thead th {
+  background-color: var(--pub-bg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pub-text-secondary);
+}
+
+.dataTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.monoCell {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Procedure Methodology Stages */
+.stageGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.stageCard {
+  padding: var(--space-4);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+}
+
+.stageHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.stageCode {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--pub-accent);
+}
+
+.stageStatusLive,
+.stageStatusPlanned {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+}
+
+.stageStatusLive {
+  background-color: var(--pub-accent-soft);
+  color: var(--pub-accent);
+}
+
+.stageStatusPlanned {
+  background-color: var(--pub-surface-subtle);
+  color: var(--pub-text-secondary);
+}
+
+.stageTitle {
+  margin: 0 0 var(--space-2);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--pub-text);
+}
+
+.stageText {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--pub-text-secondary);
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+/* Analysis Workspace Cards */
+.analysisBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-6);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-left: 3px solid var(--pub-accent);
+  border-radius: var(--radius-sm);
+}
+
+.analysisBannerText {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--pub-text-secondary);
+  max-width: 70ch;
+}
+
+.emptyPlotGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-8);
+}
+
+.emptyPlotCard {
+  padding: var(--space-4);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.emptyPlotHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.emptyPlotTitle {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--pub-text);
+}
+
+.emptyPlotTag {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  padding: 2px 6px;
+  background-color: var(--pub-surface-subtle);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-xs);
+  color: var(--pub-text-secondary);
+  white-space: nowrap;
+}
+
+.emptyPlotCanvas {
+  height: 148px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  padding: var(--space-4);
+  background-color: var(--pub-bg);
+  border: 1px dashed var(--pub-border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--pub-text-secondary);
+  font-size: 0.8rem;
+}
+
+.emptyPlotMeta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--pub-text-secondary);
+}
+
+.benchmarkPanel {
+  padding: var(--space-6);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-md);
+}
+
+.benchmarkGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.9fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+
+.chartSurface {
+  padding: var(--space-3);
+  background-color: var(--pub-bg);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-sm);
+}
+
+/* Runs Page */
+.runsTopBar {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: var(--space-5);
+  margin-bottom: var(--space-6);
+}
+
+.saveBox,
+.activeDraftBox {
+  padding: var(--space-5);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-md);
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.inputField,
+.textareaField {
+  width: 100%;
+  padding: 8px 10px;
+  background-color: var(--pub-bg);
+  border: 1px solid var(--pub-border-strong);
+  border-radius: var(--radius-xs);
+  font-size: 0.86rem;
+  color: var(--pub-text);
+}
+
+.fieldLabelPub {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--pub-text);
+}
+
+.runsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.runRecord {
+  padding: var(--space-5);
+  background-color: var(--pub-surface);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-md);
+}
+
+.runHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.runTitle {
+  margin: 0 0 4px;
+  font-size: 1.02rem;
+  font-weight: 600;
+  color: var(--pub-text);
+}
+
+.runSubMeta {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--pub-text-secondary);
+}
+
+.configBadge {
+  display: inline-block;
+  padding: 3px 8px;
+  background-color: var(--pub-surface-subtle);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--pub-text-secondary);
+}
+
+.paramStrip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background-color: var(--pub-bg);
+  border: 1px solid var(--pub-border);
+  border-radius: var(--radius-xs);
+  margin-bottom: var(--space-3);
+}
+
+.paramItemLabel {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--pub-text-secondary);
+}
+
+.paramItemValue {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--pub-text);
+}
+
+.runActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.btnDangerOutline {
+  background-color: var(--pub-surface);
+  color: #9f2d2a;
+  border-color: #dfb4b2;
+}
+
+.btnDangerOutline:hover {
+  background-color: #fdf2f2;
+}
+
+.emptyRunsBox {
+  padding: var(--space-8);
+  text-align: center;
+  background-color: var(--pub-surface);
+  border: 1px dashed var(--pub-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.emptyRunsBox h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: 1rem;
+  color: var(--pub-text);
+}
+
+.emptyRunsBox p {
+  margin: 0 auto var(--space-4);
+  max-width: 48ch;
+  font-size: 0.86rem;
+  color: var(--pub-text-secondary);
+}
+
+@media (max-width: 960px) {
+  .docLayout,
+  .benchmarkGrid,
+  .runsTopBar {
+    grid-template-columns: 1fr;
+  }
+
+  .tocNav {
+    position: static;
+  }
+
+  .stageGrid,
+  .emptyPlotGrid,
+  .twoColGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .paramStrip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

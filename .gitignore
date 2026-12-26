@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python virtual environments (future scientific backend)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Test & coverage artifacts
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Temporary, logs & OS files
+tmp/
+*.tmp
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
