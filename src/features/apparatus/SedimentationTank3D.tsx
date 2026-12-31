@@ -7,6 +7,9 @@ import {
   createFloorGridTexture,
   createStudioEnvironmentTexture,
 } from '@/features/apparatus/ApparatusMaterials'
+import { CentrifugalPumpModel } from '@/features/apparatus/CentrifugalPumpModel'
+import { FeedGateValveModel } from '@/features/apparatus/FeedGateValveModel'
+import { PUMP_ANCHORS, VALVE_ANCHORS } from '@/features/apparatus/equipmentAnchors'
 import {
   PARTICLE_STATE_CAPTURED,
   PARTICLE_STATE_ENTERING,
@@ -91,6 +94,26 @@ const PART_LABELS: Array<{
   },
 ]
 
+const EQUIPMENT_LABELS: Array<{
+  id: ApparatusComponentId
+  code: string
+  title: string
+  offset: (L: number, W: number, H: number) => [number, number, number]
+}> = [
+  {
+    id: 'inlet-baffle',
+    code: 'P-101',
+    title: 'Centrifugal Feed Pump',
+    offset: (L) => [-L * 0.5 - 1.05, 0.88, 0],
+  },
+  {
+    id: 'inlet-baffle',
+    code: 'V-101',
+    title: 'OS&Y Gate Valve',
+    offset: (L, _W, H) => [-L * 0.5 - 0.52, TANK_FLOOR_Y + H * 0.68 + 0.58, 0],
+  },
+]
+
 function computeCameraTargetAndPos(
   preset: CameraPresetId,
   L: number,
@@ -99,6 +122,7 @@ function computeCameraTargetAndPos(
 ): { target: [number, number, number]; position: [number, number, number] } {
   const cy = TANK_FLOOR_Y + H * 0.38
   const span = Math.max(L, W * 1.5, H * 2)
+  const yFeed = TANK_FLOOR_Y + H * 0.68
 
   switch (preset) {
     case 'front':
@@ -124,11 +148,36 @@ function computeCameraTargetAndPos(
         target: [0, HOPPER_BOTTOM_Y + 0.15, 0],
         position: [1.1, HOPPER_BOTTOM_Y + 0.25, W * 0.85 + 1.35],
       }
+    case 'pump':
+      return {
+        target: [-L * 0.5 - 1.0, 0.36, 0],
+        position: [-L * 0.5 - 2.02, 0.98, 1.18],
+      }
+    case 'pump-internals':
+      return {
+        target: [-L * 0.5 - 1.24, 0.34, 0],
+        position: [-L * 0.5 - 1.56, 0.48, 0.88],
+      }
+    case 'motor':
+      return {
+        target: [-L * 0.5 - 0.75, 0.36, 0],
+        position: [-L * 0.5 - 0.18, 0.76, 1.06],
+      }
+    case 'valve':
+      return {
+        target: [-L * 0.5 - 0.52, yFeed + 0.16, 0],
+        position: [-L * 0.5 - 0.98, yFeed + 0.48, 0.88],
+      }
+    case 'valve-internals':
+      return {
+        target: [-L * 0.5 - 0.52, yFeed + 0.08, 0],
+        position: [-L * 0.5 - 0.52, yFeed + 0.14, 0.78],
+      }
     case 'isometric':
     default:
       return {
-        target: [0, cy - 0.1, 0],
-        position: [-span * 1.05, cy + span * 0.68, span * 1.38],
+        target: [-0.38, cy - 0.12, 0],
+        position: [-span * 1.18, cy + span * 0.72, span * 1.48],
       }
   }
 }
@@ -237,7 +286,6 @@ export function SedimentationTank3D({
   }, [flowDisplay])
 
   // Interactive mesh refs for animations without React re-renders
-  const handwheelRef = useRef<THREE.Group>(null)
   const sludgeLeverRef = useRef<THREE.Group>(null)
   const waterSurfaceRef = useRef<THREE.Mesh>(null)
   const sludgeBedRef = useRef<THREE.Mesh>(null)
@@ -248,28 +296,31 @@ export function SedimentationTank3D({
   const lastUiSyncRef = useRef(0)
   const telemetrySeriesRef = useRef<ParticleTelemetrySnapshot['timeSeries']>([])
   const completedFiredRef = useRef(false)
+  const [isDraggingValve, setIsDraggingValve] = useState(false)
 
-  // Valve drag interaction
-  const [valveHover, setValveHover] = useState(false)
-  const valveDragRef = useRef<{ startY: number; startQ: number } | null>(null)
+  const inputsLocked = lifecycleState === 'running' || lifecycleState === 'paused'
+
+  const pumpOriginX = -L * 0.5 - 1.32
+  const valveOriginX = -L * 0.5 - 0.52
+  const yFeed = TANK_FLOOR_Y + H * 0.68
+  const riserGeo = useMemo(() => {
+    const startX = pumpOriginX + PUMP_ANCHORS.discharge[0]
+    const startY = PUMP_ANCHORS.discharge[1]
+    const startZ = PUMP_ANCHORS.discharge[2]
+    const endX = valveOriginX + VALVE_ANCHORS.inlet[0]
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(startX, startY, startZ),
+      new THREE.Vector3(startX, Math.max(startY + 0.25, yFeed - 0.34), startZ),
+      new THREE.Vector3(startX + 0.08, yFeed - 0.06, startZ * 0.45),
+      new THREE.Vector3(startX + 0.26, yFeed, 0),
+      new THREE.Vector3(endX, yFeed, 0),
+    ])
+    return new THREE.TubeGeometry(curve, 36, 0.042, 16, false)
+  }, [pumpOriginX, valveOriginX, yFeed])
 
   useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      if (!valveDragRef.current) return
-      const delta = (valveDragRef.current.startY - e.clientY) * 0.25
-      const nextQ = Math.max(1, Math.min(120, Number((valveDragRef.current.startQ + delta).toFixed(1))))
-      onAdjustFlowRate(nextQ)
-    }
-    const onUp = () => {
-      valveDragRef.current = null
-    }
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerup', onUp)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerup', onUp)
-    }
-  }, [onAdjustFlowRate])
+    return () => riserGeo.dispose()
+  }, [riserGeo])
 
   useEffect(() => {
     if (lifecycleState === 'ready' || lifecycleState === 'stopped') {
@@ -399,14 +450,7 @@ export function SedimentationTank3D({
     lastWallClockRef.current = nowMs
     const elapsed = state.clock.elapsedTime
 
-    // 1. Handwheel rotation synchronized to flow rate Q
-    if (handwheelRef.current) {
-      const targetAngle = (Q / 60) * Math.PI * 3
-      handwheelRef.current.rotation.z +=
-        (targetAngle - handwheelRef.current.rotation.z) * Math.min(1, dt * 8)
-    }
-
-    // 2. Sludge lever 90° actuation
+    // 1. Sludge lever 90° actuation (V-101 handwheel/stem & P-101 impeller rotate inside GLB components)
     if (sludgeLeverRef.current) {
       const targetRot = sludgeDrainOpen ? Math.PI * 0.45 : 0
       sludgeLeverRef.current.rotation.y +=
@@ -619,9 +663,10 @@ export function SedimentationTank3D({
       <OrbitControls
         ref={controlsRef}
         makeDefault
+        enabled={!isDraggingValve}
         enableDamping
         dampingFactor={0.07}
-        minDistance={1.4}
+        minDistance={0.45}
         maxDistance={18}
         maxPolarAngle={Math.PI * 0.49}
         minPolarAngle={0.1}
@@ -804,8 +849,8 @@ export function SedimentationTank3D({
 
       {/* ==================== FEED SYSTEM & DISTRIBUTION BAFFLE ==================== */}
       <group name="FEED_SYSTEM">
-        {/* Slurry Feed Reservoir Tank */}
-        <group position={[-L * 0.5 - 1.35, 0, 0]}>
+        {/* Slurry Feed Reservoir Tank (relocated to preserve exact P-101 scale & pipe alignment) */}
+        <group position={[-L * 0.5 - 2.15, 0, 0]}>
           <mesh
             name="FEED_RESERVOIR"
             position={[0, 0.65, 0]}
@@ -816,118 +861,157 @@ export function SedimentationTank3D({
               onSelectComponent('inlet-baffle')
             }}
           >
-            <cylinderGeometry args={[0.42, 0.42, 1.25, 28]} />
+            <cylinderGeometry args={[0.38, 0.38, 1.25, 28]} />
           </mesh>
           {/* Slurry volume visible inside top rim */}
           <mesh position={[0, 0.95, 0]} material={materials.waterStream}>
-            <cylinderGeometry args={[0.39, 0.39, 0.48, 24]} />
-          </mesh>
-          {/* Centrifugal Feed Pump + Motor Skid */}
-          <mesh position={[0.62, 0.24, 0]} rotation={[0, 0, Math.PI / 2]} material={materials.steel} castShadow>
-            <cylinderGeometry args={[0.16, 0.16, 0.38, 20]} />
-          </mesh>
-          <mesh position={[0.36, 0.24, 0]} material={materials.valveBlue} castShadow>
-            <cylinderGeometry args={[0.19, 0.19, 0.16, 20]} />
+            <cylinderGeometry args={[0.35, 0.35, 0.48, 24]} />
           </mesh>
         </group>
 
-        {/* Feed Piping & Flanges */}
+        {/* P-101 Centrifugal Feed Pump & Motor Skid (Blender GLB assembly at constant 1:1 metre scale) */}
+        <CentrifugalPumpModel
+          position={[pumpOriginX, 0, 0]}
+          lifecycleState={lifecycleState}
+          vizMode={vizMode}
+          selected={selectedComponent === 'inlet-baffle'}
+          onSelect={() => onSelectComponent('inlet-baffle')}
+        />
+
+        {/* Anchor-Aligned Feed Piping & Flanges */}
         <group name="FEED_PIPE">
-          {/* Suction pipe */}
+          {/* Suction pipe from reservoir wall (-L*0.5 - 1.77) to P101_SUCTION_ANCHOR */}
           <mesh
-            position={[-L * 0.5 - 1.0, 0.24, 0]}
-            rotation={[0, 0, Math.PI / 2]}
-            material={materials.steel}
-          >
-            <cylinderGeometry args={[0.055, 0.055, 0.5, 16]} />
-          </mesh>
-          {/* Vertical riser */}
-          <mesh
-            position={[-L * 0.5 - 0.72, (0.24 + TANK_FLOOR_Y + H * 0.68) * 0.5, 0]}
-            material={materials.steel}
-            castShadow
-          >
-            <cylinderGeometry args={[0.055, 0.055, TANK_FLOOR_Y + H * 0.68 - 0.24, 16]} />
-          </mesh>
-          {/* Horizontal tank feed header */}
-          <mesh
-            position={[-L * 0.5 - 0.36, TANK_FLOOR_Y + H * 0.68, 0]}
+            position={[
+              (-L * 0.5 - 1.77 + (pumpOriginX + PUMP_ANCHORS.suction[0])) * 0.5,
+              PUMP_ANCHORS.suction[1],
+              PUMP_ANCHORS.suction[2],
+            ]}
             rotation={[0, 0, Math.PI / 2]}
             material={materials.steel}
             castShadow
           >
-            <cylinderGeometry args={[0.06, 0.06, 0.72, 18]} />
+            <cylinderGeometry
+              args={[
+                0.048,
+                0.048,
+                Math.abs(pumpOriginX + PUMP_ANCHORS.suction[0] - (-L * 0.5 - 1.77)),
+                18,
+              ]}
+            />
           </mesh>
-          {/* Bolted flange collar */}
+          {/* Suction mating flange collar at P101_SUCTION_ANCHOR */}
           <mesh
-            position={[-L * 0.5 - 0.05, TANK_FLOOR_Y + H * 0.68, 0]}
+            position={[
+              pumpOriginX + PUMP_ANCHORS.suction[0] - 0.008,
+              PUMP_ANCHORS.suction[1],
+              PUMP_ANCHORS.suction[2],
+            ]}
             rotation={[0, 0, Math.PI / 2]}
             material={materials.darkSteel}
           >
-            <cylinderGeometry args={[0.105, 0.105, 0.04, 16]} />
+            <cylinderGeometry args={[0.095, 0.095, 0.018, 18]} />
           </mesh>
-          {/* Visible Flow Stream Core when running */}
+
+          {/* Swept vertical discharge riser & 90° elbow from P101_DISCHARGE_ANCHOR to V101_INLET_ANCHOR */}
+          <mesh geometry={riserGeo} material={materials.steel} castShadow />
+
+          {/* Mating flange collar on P101_DISCHARGE_ANCHOR */}
+          <mesh
+            position={[
+              pumpOriginX + PUMP_ANCHORS.discharge[0],
+              PUMP_ANCHORS.discharge[1] + 0.008,
+              PUMP_ANCHORS.discharge[2],
+            ]}
+            material={materials.darkSteel}
+          >
+            <cylinderGeometry args={[0.092, 0.092, 0.016, 18]} />
+          </mesh>
+
+          {/* Mating flange collar on V101_INLET_ANCHOR */}
+          <mesh
+            position={[valveOriginX + VALVE_ANCHORS.inlet[0] - 0.008, yFeed, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.darkSteel}
+          >
+            <cylinderGeometry args={[0.092, 0.092, 0.016, 18]} />
+          </mesh>
+
+          {/* Outlet header from V101_OUTLET_ANCHOR to Tank Wall */}
+          <mesh
+            position={[(valveOriginX + VALVE_ANCHORS.outlet[0] + (-L * 0.5 + 0.02)) * 0.5, yFeed, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.steel}
+            castShadow
+          >
+            <cylinderGeometry
+              args={[
+                0.044,
+                0.044,
+                Math.abs(-L * 0.5 + 0.02 - (valveOriginX + VALVE_ANCHORS.outlet[0])),
+                18,
+              ]}
+            />
+          </mesh>
+          {/* Mating flange collar on V101_OUTLET_ANCHOR */}
+          <mesh
+            position={[valveOriginX + VALVE_ANCHORS.outlet[0] + 0.008, yFeed, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.darkSteel}
+          >
+            <cylinderGeometry args={[0.092, 0.092, 0.016, 18]} />
+          </mesh>
+          {/* Bolted tank wall inlet flange collar */}
+          <mesh
+            position={[-L * 0.5 - 0.025, yFeed, 0]}
+            rotation={[0, 0, Math.PI / 2]}
+            material={materials.darkSteel}
+          >
+            <cylinderGeometry args={[0.105, 0.105, 0.036, 18]} />
+          </mesh>
+
+          {/* Visible Flow Stream Core inside tank entry header when running */}
           {flowActive && (
             <mesh
-              position={[-L * 0.5 - 0.36, TANK_FLOOR_Y + H * 0.68, 0]}
+              position={[(valveOriginX + VALVE_ANCHORS.outlet[0] + (-L * 0.5 + 0.02)) * 0.5, yFeed, 0]}
               rotation={[0, 0, Math.PI / 2]}
               material={materials.waterStream}
             >
-              <cylinderGeometry args={[0.042, 0.042, 0.74, 12]} />
+              <cylinderGeometry
+                args={[
+                  0.032,
+                  0.032,
+                  Math.abs(-L * 0.5 + 0.02 - (valveOriginX + VALVE_ANCHORS.outlet[0])),
+                  12,
+                ]}
+              />
             </mesh>
           )}
         </group>
 
-        {/* Interactive Feed Control Gate Valve */}
-        <group
-          name="FEED_VALVE_BODY"
-          position={[-L * 0.5 - 0.44, TANK_FLOOR_Y + H * 0.68, 0]}
-        >
-          <mesh material={materials.brass} castShadow>
-            <cylinderGeometry args={[0.085, 0.085, 0.16, 16]} />
-          </mesh>
-          <mesh position={[0, 0.14, 0]} material={materials.steel}>
-            <cylinderGeometry args={[0.025, 0.025, 0.18, 12]} />
-          </mesh>
-          {/* Click / Drag Rotating Handwheel */}
-          <group
-            ref={handwheelRef}
-            name="FEED_VALVE_HANDLE"
-            position={[0, 0.24, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-            onPointerOver={() => {
-              setValveHover(true)
-              document.body.style.cursor = 'ns-resize'
-            }}
-            onPointerOut={() => {
-              setValveHover(false)
-              document.body.style.cursor = 'auto'
-            }}
-            onPointerDown={(e) => {
-              e.stopPropagation()
-              valveDragRef.current = { startY: e.clientY, startQ: Q }
-              onSelectComponent('inlet-baffle')
-            }}
-          >
-            <mesh material={valveHover ? materials.highlightTint : materials.valveRed}>
-              <torusGeometry args={[0.13, 0.022, 10, 24]} />
-            </mesh>
-            <mesh material={materials.valveRed}>
-              <boxGeometry args={[0.24, 0.022, 0.022]} />
-            </mesh>
-            <mesh material={materials.valveRed}>
-              <boxGeometry args={[0.022, 0.24, 0.022]} />
-            </mesh>
-          </group>
-        </group>
+        {/* V-101 OS&Y Rising-Stem Feed Gate Valve (Blender GLB assembly with animated handwheel, stem & wedge) */}
+        <FeedGateValveModel
+          position={[valveOriginX, yFeed, 0]}
+          flowRateM3H={Q}
+          lifecycleState={lifecycleState}
+          vizMode={vizMode}
+          selected={selectedComponent === 'inlet-baffle'}
+          inputsLocked={inputsLocked}
+          onSelect={() => onSelectComponent('inlet-baffle')}
+          onAdjustFlowRate={onAdjustFlowRate}
+          onDraggingChange={setIsDraggingValve}
+        />
 
-        {/* Digital Flow Indicator Display Mounted on Feed Riser */}
-        <group position={[-L * 0.5 - 0.72, TANK_FLOOR_Y + H * 0.85 + 0.24, 0.18]}>
-          <mesh material={materials.consoleBody}>
-            <boxGeometry args={[0.52, 0.26, 0.05]} />
+        {/* Digital Flow Indicator Display FT-101 Mounted on Feed Header */}
+        <group position={[valveOriginX - 0.56, yFeed + 0.30, 0.12]}>
+          <mesh position={[0, -0.17, -0.12]} material={materials.darkSteel}>
+            <cylinderGeometry args={[0.016, 0.016, 0.24, 10]} />
           </mesh>
-          <mesh name="FLOW_DISPLAY" position={[0, 0, 0.027]}>
-            <planeGeometry args={[0.48, 0.22]} />
+          <mesh material={materials.consoleBody}>
+            <boxGeometry args={[0.48, 0.24, 0.048]} />
+          </mesh>
+          <mesh name="FLOW_DISPLAY" position={[0, 0, 0.026]}>
+            <planeGeometry args={[0.44, 0.20]} />
             <meshBasicMaterial map={flowDisplay.tex} />
           </mesh>
         </group>
@@ -1141,11 +1225,11 @@ export function SedimentationTank3D({
 
       {/* ==================== PROJECTED 3D COMPONENT LABELS ==================== */}
       {isLabelled &&
-        PART_LABELS.map((item) => {
+        [...PART_LABELS, ...EQUIPMENT_LABELS].map((item) => {
           const pos = item.offset(L, W, H)
           const active = selectedComponent === item.id
           return (
-            <Html key={item.id} position={pos} center distanceFactor={8}>
+            <Html key={`${item.code}-${item.title}`} position={pos} center distanceFactor={8}>
               <button
                 type="button"
                 onClick={() => onSelectComponent(item.id)}

@@ -48,6 +48,11 @@ const CAMERA_PRESETS: Array<{ id: CameraPresetId; label: string }> = [
   { id: 'inlet', label: 'Inlet' },
   { id: 'outlet', label: 'Outlet' },
   { id: 'hopper', label: 'Hopper' },
+  { id: 'pump', label: 'P-101' },
+  { id: 'pump-internals', label: 'Impeller' },
+  { id: 'motor', label: 'Motor' },
+  { id: 'valve', label: 'V-101' },
+  { id: 'valve-internals', label: 'Wedge' },
 ]
 
 export function ApparatusViewport({

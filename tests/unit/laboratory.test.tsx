@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -5,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { ExperimentProvider } from '@/features/experiments/ExperimentContext'
 import { LaboratoryPage } from '@/pages/LaboratoryPage'
 import { fastApiSimulationClient } from '@/lib/simulationEngineBoundary'
+import { PUMP_ANCHORS, VALVE_ANCHORS, VALVE_MAX_STROKE_M } from '@/features/apparatus/equipmentAnchors'
 
 vi.mock('@/features/apparatus/Laboratory3DCanvas', () => ({
   Laboratory3DCanvas: () => <div data-testid="mock-3d-canvas">Mock 3D Canvas</div>,
@@ -146,5 +149,29 @@ describe('LaboratoryPage Phase 2 interactions', () => {
 
     await user.click(screen.getByRole('tab', { name: /2D Schematic/i }))
     expect(screen.getByText('L = 4.00 m')).toBeInTheDocument()
+  })
+
+  it('provides P-101 & V-101 Blender GLB assets, anchor coordinates, and close-up presets', () => {
+    vi.spyOn(fastApiSimulationClient, 'checkHealth').mockRejectedValue(new Error('offline'))
+    renderLab()
+
+    for (const preset of ['P-101', 'Impeller', 'Motor', 'V-101', 'Wedge']) {
+      expect(screen.getByRole('button', { name: preset })).toBeInTheDocument()
+    }
+
+    expect(PUMP_ANCHORS.suction[0]).toBeLessThan(0)
+    expect(PUMP_ANCHORS.discharge[1]).toBeGreaterThan(PUMP_ANCHORS.suction[1])
+    expect(VALVE_ANCHORS.outlet[0]).toBeGreaterThan(VALVE_ANCHORS.inlet[0])
+    expect(VALVE_MAX_STROKE_M).toBeGreaterThan(0.08)
+
+    for (const rel of [
+      'public/assets/models/P101-centrifugal-pump.glb',
+      'public/assets/models/V101-feed-gate-valve.glb',
+    ]) {
+      const fullPath = path.resolve(process.cwd(), rel)
+      expect(existsSync(fullPath)).toBe(true)
+      const header = readFileSync(fullPath).subarray(0, 4).toString('ascii')
+      expect(header).toBe('glTF')
+    }
   })
 })

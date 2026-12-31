@@ -212,6 +212,11 @@ export type CameraPresetId =
   | 'inlet'
   | 'outlet'
   | 'hopper'
+  | 'pump'
+  | 'pump-internals'
+  | 'motor'
+  | 'valve'
+  | 'valve-internals'
 
 export type PlaybackSpeed = 1 | 10 | 30 | 60 | 120
 

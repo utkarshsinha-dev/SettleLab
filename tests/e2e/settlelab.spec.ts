@@ -18,12 +18,19 @@ test.describe('SettleLab Phase 2 E2E Verification', () => {
   test('full 3D laboratory, scientific backend, analysis charts, notebook, and responsive checks', async ({
     page,
   }) => {
+    test.setTimeout(120_000)
     const consoleErrors: string[] = []
+    const glbResponses: Array<{ url: string; status: number }> = []
     page.on('console', (msg) => {
       if (msg.type() === 'error') consoleErrors.push(msg.text())
     })
     page.on('pageerror', (err) => {
       consoleErrors.push(err.message)
+    })
+    page.on('response', (res) => {
+      if (res.url().endsWith('.glb')) {
+        glbResponses.push({ url: res.url(), status: res.status() })
+      }
     })
 
     // 1. Homepage
@@ -36,15 +43,38 @@ test.describe('SettleLab Phase 2 E2E Verification', () => {
     await expect(page).toHaveURL(/\/laboratory$/)
     await expect(page.getByText('3D Lab · Solver Ready')).toBeVisible({ timeout: 10_000 })
 
-    // Verify Three.js WebGL canvas mounted cleanly
+    // Verify Three.js WebGL canvas mounted cleanly and both Blender GLBs loaded (HTTP 200)
     await expect(page.locator('[data-testid="apparatus-canvas"] canvas')).toBeVisible({
       timeout: 15_000,
     })
-    await page.waitForTimeout(600)
+    await page.waitForTimeout(1200)
+    expect(
+      glbResponses.some((r) => r.url.includes('P101-centrifugal-pump.glb') && r.status === 200),
+    ).toBe(true)
+    expect(
+      glbResponses.some((r) => r.url.includes('V101-feed-gate-valve.glb') && r.status === 200),
+    ).toBe(true)
     await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-default.png') })
 
-    // Switch visualization modes & camera presets
+    // Inspect P-101 Centrifugal Pump & V-101 Gate Valve Close-Ups (Realistic + Cutaway)
+    await page.getByRole('button', { name: 'P-101', exact: true }).click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-pump.png') })
+
+    await page.getByRole('button', { name: 'V-101', exact: true }).click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-valve.png') })
+
+    // Switch visualization modes & close-up internals in Cutaway
     await page.getByRole('tab', { name: 'Cutaway' }).click()
+    await page.getByRole('button', { name: 'Impeller', exact: true }).click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-pump-cutaway.png') })
+
+    await page.getByRole('button', { name: 'Wedge', exact: true }).click()
+    await page.waitForTimeout(400)
+    await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-valve-cutaway.png') })
+
     await page.getByRole('button', { name: 'Front', exact: true }).click()
     await page.waitForTimeout(300)
     await page.screenshot({ path: path.join(ARTIFACT_DIR, 'phase2-lab-cutaway.png') })

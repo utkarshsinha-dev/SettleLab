@@ -87,6 +87,13 @@ export function InspectorPanel({ onOpenRecordModal }: InspectorPanelProps) {
             </div>
             <p className={styles.detailTitle}>{activeSpec.name}</p>
             <p className={styles.detailText}>{activeSpec.role}</p>
+            {activeSpec.id === 'inlet-baffle' && (
+              <p className={styles.detailText} style={{ marginTop: '6px', opacity: 0.9 }}>
+                Feed line includes Blender-modeled P-101 centrifugal pump (illustrative rotation
+                only) and V-101 OS&amp;Y rising-stem gate valve (drag handwheel to set flow Q when
+                unlocked; real gate valves serve primarily for isolation).
+              </p>
+            )}
             {activeSpec.id === 'sludge-discharge' && (
               <button
                 type="button"
